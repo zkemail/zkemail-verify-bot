@@ -1,4 +1,4 @@
-# ens-verify-bot
+# zkemail-verify-bot
 
 A Discord bot that grants roles to users based on ZK-verified ENS text records.
 
