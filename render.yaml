@@ -1,0 +1,41 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+#
+# Deploys the bot as a Background Worker (always-on, no HTTP endpoint exposed),
+# with a 1 GB persistent disk mounted at /data so the SQLite database survives
+# restarts and re-deploys.
+#
+# DISCORD_TOKEN and DISCORD_CLIENT_ID are declared with `sync: false`: Render
+# leaves them blank in the blueprint and prompts you to fill them in the
+# dashboard during the first deploy. Never commit those values.
+
+services:
+  - type: worker
+    name: zkemail-verify-bot
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev
+    startCommand: npm run start
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DB_PATH
+        value: /data/bot.db
+      - key: CHAIN_ID
+        value: "11155111"
+      - key: DISCORD_VERIFIER_ADDRESS
+        value: "0x3BFCF7604AD737d5a151434B6495ec551Aae054e"
+      - key: ENS_ZK_EMAIL_URL
+        value: https://ens.zk.email
+      - key: RPC_URL
+        value: https://ethereum-sepolia-rpc.publicnode.com
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: DISCORD_CLIENT_ID
+        sync: false
