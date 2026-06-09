@@ -10,7 +10,8 @@
     "start": "tsx src/index.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "register": "tsx scripts/register-commands.ts"
+    "register": "tsx scripts/register-commands.ts",
+    "clear-globals": "tsx scripts/clear-global-commands.ts"
   },
   "engines": {
     "node": ">=20"
