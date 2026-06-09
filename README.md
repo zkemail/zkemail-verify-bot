@@ -1,4 +1,4 @@
-# ens-verify-bot
+# zkemail-verify-bot
 
 A Discord bot that grants roles to users based on ZK-verified ENS text records.
 
@@ -83,12 +83,32 @@ scripts/
 
 ## Deploy
 
-Any Node 20+ host works. Tested locally; recommended for production:
+The bot uses `discord.js`'s persistent gateway WebSocket, so serverless platforms (Cloudflare Workers / Vercel / Lambda) won't work as the primary host. You want an always-on worker with a writable disk for the SQLite DB.
 
-- **Railway / Fly.io**: connect the repo, set env vars, deploy. Single process; no scaling needed for one bot.
-- **VPS**: `npm ci && npm run register && npm start` under systemd or PM2.
+### Render (recommended) — one-click via Blueprint
 
-Make sure `DB_PATH` points to a persistent volume so user verifications survive restarts.
+A [`render.yaml`](./render.yaml) Blueprint is in the repo. It provisions a Background Worker on the starter plan with a 1 GB persistent disk mounted at `/data`. Cost: ~$7/mo worker + ~$0.25/mo disk.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/zkemail/zkemail-verify-bot)
+
+Or manually:
+
+1. Push the repo to your GitHub.
+2. Render dashboard → **New +** → **Blueprint** → connect this repo → **Apply**.
+3. In the service settings, set the two secrets the blueprint left blank:
+   - `DISCORD_TOKEN` — your bot token from the Discord Developer Portal.
+   - `DISCORD_CLIENT_ID` — the Application ID.
+4. Wait for the first deploy to finish.
+5. Open the service's **Shell** tab and run once: `npm run register`. This uploads slash commands to Discord (idempotent — safe to re-run after any command-shape change).
+6. Invite the bot to your test server using the OAuth2 URL from the Developer Portal (`bot` + `applications.commands` scopes, with `Manage Roles` and `Send Messages` permissions).
+
+### Other hosts
+
+- **Railway** (~$5-7/mo): same model — Background Worker + persistent volume.
+- **Fly.io** (~$2-5/mo): cheapest "real" platform; `flyctl deploy` from a small `fly.toml`.
+- **VPS** (Hetzner / DO, ~$4-6/mo): `npm ci && npm run register && npm start` under systemd or PM2. Cheapest but you maintain the box.
+
+In every case: ensure `DB_PATH` points to a persistent volume so user verifications survive restarts.
 
 ## What's next (v1)
 

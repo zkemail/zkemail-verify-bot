@@ -1,5 +1,5 @@
 {
-  "name": "ens-verify-bot",
+  "name": "zkemail-verify-bot",
   "version": "0.1.0",
   "description": "Discord bot that grants roles based on ZK-verified ENS text records (zkemail).",
   "private": true,
